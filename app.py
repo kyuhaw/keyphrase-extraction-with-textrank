@@ -16,7 +16,6 @@ class Model(Resource):
 
     def post(self):
         data = request.json
-        title = data["title"]
         abstract = data["abstract"]
 
         pre = preprocessing(abstract)
@@ -30,8 +29,6 @@ class Model(Resource):
         matrix = tr.get_matrix(token_pairs, vocab)
         node_weight = tr.get_node_weight(vocab, matrix)
         ranking = tr.get_ranking(token, node_weight)
-
-        result["abstract"] = ranking
 
         response = {"keyphrases": ranking}
         return response
