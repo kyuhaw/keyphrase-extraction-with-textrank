@@ -2,6 +2,8 @@ import nltk
 from nltk.tokenize import word_tokenize
 from nltk.tag import CRFTagger
 
+nltk.download("punkt")
+
 class preprocessing:
     def __init__(self, sentences):
         self.sentences = sentences
