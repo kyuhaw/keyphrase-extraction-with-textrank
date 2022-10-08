@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static',filename='styles/styles.css') }}">
+  <title>Testing</title>
+</head>
+
+<body>
+  <div>
+  </div>
+  {%for i in range(0, len)%}
+  <p>{{i+1}}. Title : {{data[i].title}}</p>
+  <p>keyword jurnal : {{data[i].keyword_jurnal}}</p>
+  <p>keyword program :
+    {%for j in data[i].keyword_program%}
+    {%if j in data[i].keyword_jurnal%}
+    <span style="color:yellow">{{j}},</span>
+    {%else%}
+    {{j}},
+    {%endif%}
+    {%endfor%}
+  </p>
+  <p>Total: {{data[i].total}}</p>
+  </br>
+  {%endfor%}
+  <!-- <p>{{eval}}</p>
+  <p>Precision: {{prec}}</p>
+  <p>Recall: {{recall}}</p>
+  <p>F-1 Score: {{fscore}}</p>
+  <p>Result</p>
+  <p>Result Precision: {{totale["prec"]}}%</p>
+  <p>Result Recall: {{totale["recall"]}}%</p>
+  <p>Result F-1 Score: {{totale["fscore"]}}%</p> -->
+
+  <div class="tabel">
+    <table border="1">
+      <thead>
+        <td>No</td>
+        <td>Title</td>
+        <td>TP</td>
+        <td>FP</td>
+        <td>FN</td>
+        <td>Precision</td>
+        <td>Recall</td>
+        <td>F-1 Score</td>
+      </thead>
+      {%for i in range(0, len)%}
+      <tr>
+        <td>{{i+1}}</td>
+        <td class="title">{{data[i].title}}</td>
+        <td>{{eval["TP"][i]}}</td>
+        <td>{{eval["FP"][i]}} </td>
+        <td>{{eval["FN"][i]}}</td>
+        <td>{{prec[i]}}</td>
+        <td>{{recall[i]}}</td>
+        <td>{{fscore[i]}}</td>
+      </tr>
+      {%endfor%}
+      <tr>
+        <td colspan="5">TOTAL</td>
+        <td>{{totale["prec"]}}%</td>
+        <td>{{totale["recall"]}}%</td>
+        <td>{{totale["fscore"]}}%</td>
+      </tr>
+    </table>
+  </div>
+</body>
+
+</html>
