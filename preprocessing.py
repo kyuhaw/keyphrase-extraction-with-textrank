@@ -10,7 +10,8 @@ class preprocessing:
 
     def token(self):
         lowerSentences = self.sentences.lower()
-        token = word_tokenize(lowerSentences)
+        token = word_tokenize(lowerSentences) # huruf besar/kecil tidak berpengaruh terhadap hasil keyphrase
+        # token = word_tokenize(self.sentences)
         return token
 
     def stopwords(self, token):
@@ -23,9 +24,10 @@ class preprocessing:
         ctag.set_model_file("./POS_Tagger/all_indo_man_tag_corpus_model.crf.tagger")
         tag = ctag.tag_sents([stopwords])
         candidate_tag = ['NN', 'JJ', 'FW']
+        # candidate_tag = ['NN', 'JJ', 'FW', 'VB', 'NNP']
         result_tag = [e for e in tag[0] if e[1] in candidate_tag]
         tagger = []
         for i in result_tag:
-            if i[0] not in tagger:
+            # if i[0] not in tagger: # filtered duplicate words
                 tagger.append(i[0])
         return tagger
