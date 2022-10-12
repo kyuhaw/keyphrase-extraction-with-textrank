@@ -26,6 +26,6 @@ class preprocessing:
         result_tag = [e for e in tag[0] if e[1] in candidate_tag]
         tagger = []
         for i in result_tag:
-            if i[0] not in tagger:
+            # if i[0] not in tagger:
                 tagger.append(i[0])
         return tagger
