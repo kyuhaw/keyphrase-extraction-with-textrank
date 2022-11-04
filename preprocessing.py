@@ -23,7 +23,7 @@ class preprocessing:
         ctag = CRFTagger()
         ctag.set_model_file("./POS_Tagger/all_indo_man_tag_corpus_model.crf.tagger")
         tag = ctag.tag_sents([stopwords])
-        candidate_tag = ['NN', 'JJ', 'FW']
+        candidate_tag = ['NN', 'JJ', 'FW', 'NNP']
         # candidate_tag = ['NN', 'JJ', 'FW', 'VB', 'NNP']
         result_tag = [e for e in tag[0] if e[1] in candidate_tag]
         tagger = []

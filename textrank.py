@@ -22,8 +22,8 @@ class textrank:
                 if j >= len(tagger):
                     break
                 pair = (word, tagger[j])
-                # if pair not in token_pairs:
-                token_pairs.append(pair)
+                if pair not in token_pairs:
+                    token_pairs.append(pair)
         return token_pairs
 
     def get_matrix(self, token_pairs, vocab):
@@ -65,12 +65,30 @@ class textrank:
         for i, n in enumerate(token):
             kata.append(n)
 
-        word1 = []
-        word2 = []
-        word3 = []
+        word = []
+        # word2 = []
+        # word3 = []
 
         k = 1
         l = 1
+        for n in range(len(kata)):
+            if kata[n] in matrix_scor:
+                word.append([kata[n], matrix_scor[f'{kata[n]}']])
+                if k < 10:
+                    try:
+                        if kata[n+1] in matrix_scor: # problem if data sedikit
+                            word.append([kata[n] + ' ' + kata[n+1], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
+                            k += 1
+                            if l < 10:
+                                try:
+                                    if kata[n+2] in matrix_scor: # problem if data sedikit
+                                        word.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
+                                except:
+                                    break
+                                l += 1
+                    except:
+                        break
+
         # for n in range(len(kata)):
         #     if kata[n] in matrix_scor:
         #         word1.append([kata[n], matrix_scor[f'{kata[n]}']])
@@ -80,69 +98,69 @@ class textrank:
         #                 word3.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2],
         #                              matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
 
-        for n in range(len(kata)):
-            if kata[n] in matrix_scor:
-                word1.append([kata[n], matrix_scor[f'{kata[n]}']])
-                # if k < 5:
-                try:
-                    if kata[n+1] in matrix_scor: # problem if data sedikit
-                        word2.append([kata[n] + ' ' + kata[n+1], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
-                        try:
-                            if kata[n+2] in matrix_scor: # problem if data sedikit
-                                word3.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
-                        except:
-                            break
-                except:
-                    break
+        # for n in range(len(kata)):
+        #     if kata[n] in matrix_scor:
+        #         word1.append([kata[n], matrix_scor[f'{kata[n]}']])
+        #         # if k < 5:
+        #         try:
+        #             if kata[n+1] in matrix_scor: # problem if data sedikit
+        #                 word2.append([kata[n] + ' ' + kata[n+1], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
+        #                 try:
+        #                     if kata[n+2] in matrix_scor: # problem if data sedikit
+        #                         word3.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
+        #                 except:
+        #                     break
+        #         except:
+        #             break
                     # k += 1
                     # if l < 10:
                             # l += 1
 
-        after_filtered = []
-        rank = []
+        # after_filtered = []
+        # rank = []
 
-        for i in word1:
-            if i not in after_filtered:
-                after_filtered.append(i)
-        for x in range(len(after_filtered)):
-            for y in range(len(after_filtered) - x - 1):
-                if after_filtered[y][1] < after_filtered[y+1][1]:
-                    after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
-        for i, r in enumerate(after_filtered):
-            # if r[0] not in rank:
-                if i < 5:
-                    rank.append(r[0])
+        # for i in word1:
+        #     if i not in after_filtered:
+        #         after_filtered.append(i)
+        # for x in range(len(after_filtered)):
+        #     for y in range(len(after_filtered) - x - 1):
+        #         if after_filtered[y][1] < after_filtered[y+1][1]:
+        #             after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
+        # for i, r in enumerate(after_filtered):
+        #     # if r[0] not in rank:
+        #         # if i < 5:
+        #             rank.append(r[0])
+
+        # after_filtered = []
+        # for i in word2:
+        #     if i not in after_filtered:
+        #         after_filtered.append(i)
+        # for x in range(len(after_filtered)):
+        #     for y in range(len(after_filtered) - x - 1):
+        #         if after_filtered[y][1] < after_filtered[y+1][1]:
+        #             after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
+        # for i, r in enumerate(after_filtered):
+        #     # if i < 3:
+        #          rank.append(r[0])
 
         after_filtered = []
-        for i in word2:
-            if i not in after_filtered:
-                after_filtered.append(i)
-        for x in range(len(after_filtered)):
-            for y in range(len(after_filtered) - x - 1):
-                if after_filtered[y][1] < after_filtered[y+1][1]:
-                    after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
-        for i, r in enumerate(after_filtered):
-            if i < 3:
-                 rank.append(r[0])
-
-        after_filtered = []
-        for i in word3:
+        for i in word:
                 if i not in after_filtered:
                     after_filtered.append(i)
         for x in range(len(after_filtered)):
             for y in range(len(after_filtered) - x - 1):
                 if after_filtered[y][1] < after_filtered[y+1][1]:
                     after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
-        for i, r in enumerate(after_filtered):
-            if i < 2:
-                rank.append(r[0])
-
-        # rank = []
         # for i, r in enumerate(after_filtered):
-        #     if i < 10:
-        #       rank.append(r[0])
-        #     if r[1] > 1.5:
-        #     rank.append(r[0])
-        #     rank.append({r[0], r[1]})
+        #     # if i < 2:
+        #         rank.append(r[0])
+
+        rank = []
+        for i, r in enumerate(after_filtered):
+            if i < 10:
+              rank.append(r[0])
+            # if r[1] > 1.5:
+            # rank.append(r[0])
+            # rank.append({r[0], r[1]})
 
         return rank
