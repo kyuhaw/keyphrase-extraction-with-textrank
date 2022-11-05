@@ -60,13 +60,19 @@ class textrank:
             if kata[n] in matrix_scor:
                 result.append([kata[n], matrix_scor[f'{kata[n]}']])
                 if k < 11:
-                    if kata[n+1] in matrix_scor: # problem if data sedikit
-                        result.append([kata[n] + ' ' + kata[n+1], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
-                        k += 1
-                        if l < 1:
-                            if kata[n+2] in matrix_scor: # problem if data sedikit
-                                result.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
-                                l += 1
+                    try:
+                        if kata[n+1] in matrix_scor: # problem if data sedikit
+                            result.append([kata[n] + ' ' + kata[n+1], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
+                            k += 1
+                            if l < 1:
+                                try:
+                                    if kata[n+2] in matrix_scor: # problem if data sedikit
+                                        result.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2], matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
+                                        l += 1
+                                except:
+                                    pass
+                    except:
+                        pass
 
         after_filtered = []
         for i in result:
