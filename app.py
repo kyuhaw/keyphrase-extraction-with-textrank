@@ -14,9 +14,10 @@ class Model(Resource):
     def get(self):
         return result
 
-    def post(self):
+    def post(self, keyphrase="10"):
         data = request.json
         abstract = data["abstract"]
+        # total_key = int(keyphrase)
 
         pre = preprocessing(abstract)
         token = pre.token()
@@ -28,13 +29,12 @@ class Model(Resource):
         token_pairs = tr.get_token_pairs(tagger)
         matrix = tr.get_matrix(token_pairs, vocab)
         node_weight = tr.get_node_weight(vocab, matrix)
-        ranking = tr.get_ranking(token, node_weight)
+        ranking = tr.get_ranking(token, node_weight, keyphrase)
 
         response = {"keyphrases": ranking}
         return response
 
-
-api.add_resource(Model, "/modeltextrank", methods=["GET", "POST"])
+api.add_resource(Model, "/modeltextrank", "/modeltextrank/<keyphrase>")
 
 if __name__ == "__main__":
     app.run(debug=True, port=5005)
