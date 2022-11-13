@@ -91,17 +91,19 @@ def totale(prec, recall, fscore):
 def keyphrase(abstract):
     pre = preprocessing(abstract)
     token = pre.token()
-    stopwords = pre.stopwords(token)
+    stopwords = pre.stopwords_filtering(token)
     tagger = pre.tagger(stopwords)
 
     tr = textrank()
-    vocab = tr.get_vocab(tagger)
-    token_pairs = tr.get_token_pairs(tagger)
-    matrix = tr.get_matrix(token_pairs, vocab)
-    node_weight = tr.get_node_weight(vocab, matrix)
-    ranking = tr.get_ranking(token, node_weight)
+    vocab = tr.vocabulary_numbering(tagger)
+    token_pairs = tr.token_pairs(tagger)
+    matrix = tr.matrix(token_pairs, vocab)
+    node_weight = tr.word_weighting(vocab, matrix)
+    phrase = tr.extract_phrase(token, node_weight)
+    ranking = tr.ranking(phrase)
+    selected_keyphrase = tr.selected_keyphrase(ranking, 5)
 
-    return ranking
+    return selected_keyphrase
 
 
 if __name__ == "__main__":

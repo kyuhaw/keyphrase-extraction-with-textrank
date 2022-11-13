@@ -1,103 +1,119 @@
-import nltk
 import numpy as np
 from collections import OrderedDict
 
+# import sys # for debugging
+# np.set_printoptions(threshold=sys.maxsize) # print all array
 
 class textrank:
-    def get_vocab(self, tagger):
-        vocab = OrderedDict()
+    def vocabulary_numbering(self, tagger):
+        vocabulary = OrderedDict()
         i = 0
-        for sentence in tagger:
-            if sentence not in vocab:
-                vocab[sentence] = i
-                i += 1
-        return vocab
 
-    def get_token_pairs(self, tagger):
+        for word in tagger:
+            if word not in vocabulary:
+                vocabulary[word] = i  # numbering
+                i += 1
+
+        return vocabulary
+
+    def token_pairs(self, tagger):
         token_pairs = list()
+
         for i, word in enumerate(tagger):
-            for j in range(i+1, i+4):
+            for j in range(i+1, i+4):  # 4 is the window size
                 if j >= len(tagger):
                     break
                 pair = (word, tagger[j])
                 if pair not in token_pairs:
                     token_pairs.append(pair)
+
         return token_pairs
 
-    def get_matrix(self, token_pairs, vocab):
+    def matrix(self, token_pairs, vocab):
         vocab_size = len(vocab)
-        g = np.zeros((vocab_size, vocab_size), dtype='float')
+        matrix = np.zeros((vocab_size, vocab_size), dtype='float')  # create a matrix of size vocab_size * vocab_size
+
         for word1, word2 in token_pairs:
             i, j = vocab[word1], vocab[word2]
-            g[i][j] = 1
-        g = g + g.T - np.diag(g.diagonal())
-        return g
+            matrix[i][j] = 1  # if word1 and word2 are connected, then the value of the matrix at the position of word1 and word2 is 1
 
-    def get_node_weight(self, vocab, g):
-        norm = np.sum(g, axis=0)
-        g_norm = np.divide(g, norm, where=norm != 0)
-        pr = np.array([1] * len(vocab))
-        previous_pr = 0
+        matrix = matrix + matrix.T - np.diag(matrix.diagonal())  # undirected graph
+        return matrix
+
+    def word_weighting(self, vocab, matrix):
+        normalize = np.sum(matrix, axis=0)
+        matrix_normalize = np.divide(matrix, normalize, where=normalize != 0)
+        initial_value = np.array([1] * len(vocab))  # initial value of pagerank
+        previous_value = 0
         for epoch in range(10):
-            pr = (1-0.85) + 0.85 * np.dot(g_norm, pr)
-            if abs(previous_pr - sum(pr)) < 1e-5:
+            initial_value = (1-0.85) + 0.85 * np.dot(matrix_normalize, initial_value)
+            # if the difference between the previous value and the current value is less than 1e-5, then stop the iteration
+            if abs(previous_value - sum(initial_value)) < 1e-5:
                 break
             else:
-                previous_pr = sum(pr)
-        node_weight = dict()
-        for word, index in vocab.items():
-            node_weight[word] = pr[index]
-        return node_weight
+                previous_value = sum(initial_value)
+        # word_weight is a dictionary, the key is the word, and the value is the pagerank value of the word
+        word_weight = dict(zip(vocab, initial_value))
+        return word_weight
 
-    def get_ranking(self, token, matrix_scor, total_key):
-        kata = []
-        for i, n in enumerate(token):
-            kata.append(n)
+    def extract_phrase(self, token, word_weight):
+        phrase = {
+          "unigram": [],
+          "bigram": [],
+          "trigam": []
+        }
+        
+        for word in range(len(token)):
+            if token[word] in word_weight:
+                phrase["unigram"].append((token[word], word_weight[token[word]])) # add the word and its pagerank value to the unigram list
+                try:
+                    if token[word+1] in word_weight:
+                        phrase['bigram'].append((token[word]+" "+token[word+1],
+                                      word_weight[token[word]]+word_weight[token[word+1]])) # add the word and its pagerank value to the bigram list
+                        try:
+                            if token[word+2] in word_weight:
+                                phrase['trigam'].append((token[word]+" "+token[word+1]+" "+token[word+2],
+                                              word_weight[token[word]]+word_weight[token[word+1]]+word_weight[token[word+2]])) # add the word and its pagerank value to the trigam list
+                        except:
+                            pass
+                except:
+                    pass
+                  
+        for key in phrase:
+          phrase[key] = list(set(phrase[key])) # remove duplicate word
+        
+        return phrase
+    
+    def ranking(self, phrase):
+        ranking = {
+          "unigram": [],
+          "bigram": [],
+          "trigam": []
+        }
+        for key in phrase:
+            ranking[key] = sorted(phrase[key], key=lambda x: x[1], reverse=True) # sort the word according to the pagerank value
 
-        result = []
-        k = 1
-        l = 1
-        for n in range(len(kata)):
-            if kata[n] in matrix_scor:
-                result.append([kata[n], matrix_scor[f'{kata[n]}']])
-                if k < 11:
-                    try:
-                        if kata[n+1] in matrix_scor:  # problem if data sedikit
-                            result.append([kata[n] + ' ' + kata[n+1],
-                                          matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}']])
-                            k += 1
-                            if l < 1:
-                                try:
-                                    if kata[n+2] in matrix_scor:  # problem if data sedikit
-                                        result.append([kata[n] + ' ' + kata[n+1] + ' ' + kata[n+2],
-                                                      matrix_scor[f'{kata[n]}'] + matrix_scor[f'{kata[n+1]}'] + matrix_scor[f'{kata[n+2]}']])
-                                        l += 1
-                                except:
-                                    pass
-                    except:
-                        pass
-
-        after_filtered = []
-        for i in result:
-            if i not in after_filtered:
-                after_filtered.append(i)
-        for x in range(len(after_filtered)):
-            for y in range(len(after_filtered) - x - 1):
-                if after_filtered[y][1] < after_filtered[y+1][1]:
-                    after_filtered[y], after_filtered[y+1] = after_filtered[y+1], after_filtered[y]
-
-        rank = []
-
-        for i, r in enumerate(after_filtered):
-            if total_key == "all":
-                rank.append(r[0])
-            else:
-                if i < int(total_key):
-                    rank.append(r[0])
-            # if i < total_key:
-            #     rank.append(r[0])
-            # if r[1] > 1.5:
-            # rank.append(r[0])
-            # rank.append({r[0], r[1]})
-
-        return rank
+        return ranking
+      
+    def selected_keyphrase(self, ranking, total_keyphrase_extraction):
+        selected_keyphrase = []
+        total_key = int(total_keyphrase_extraction)
+        
+        def result(selected_keyphrase):
+            selected = sorted(selected_keyphrase, key=lambda x: x[1], reverse=True) # sort the word according to the pagerank value
+            selected = [keyphrase[0] for keyphrase in selected] # get the word from the selected_keyphrase list
+            return selected
+        
+        while len(selected_keyphrase) < total_key: # if the number of keyphrase is less than the total keyphrase extraction, then continue to extract keyphrase 
+          limit = 0
+          for key in ranking:
+              limit += len(ranking[key])
+              if len(ranking[key]) > 0: # if the list is not empty, then extract the keyphrase
+                  selected_keyphrase.append(ranking[key].pop(0)) # select the top 10 words from the unigram, bigram, and trigam lists
+                  if len(selected_keyphrase) == total_key:
+                      break
+          if limit == 0: # if the list is empty, then stop the extraction
+              return result(selected_keyphrase)
+                  
+        return result(selected_keyphrase)
+        
