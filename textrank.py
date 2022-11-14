@@ -97,12 +97,19 @@ class textrank:
       
     def selected_keyphrase(self, ranking, total_keyphrase_extraction):
         selected_keyphrase = []
-        total_key = int(total_keyphrase_extraction)
         
         def result(selected_keyphrase):
             selected = sorted(selected_keyphrase, key=lambda x: x[1], reverse=True) # sort the word according to the pagerank value
             selected = [keyphrase[0] for keyphrase in selected] # get the word from the selected_keyphrase list
             return selected
+          
+        if total_keyphrase_extraction == "all": # if the total_keyphrase_extraction is all, then return all the keyphrase
+            for key in ranking:
+              for keyphrase in ranking[key]:
+                selected_keyphrase.append(keyphrase)
+            return result(selected_keyphrase)
+        
+        total_key = int(total_keyphrase_extraction)
         
         while len(selected_keyphrase) < total_key: # if the number of keyphrase is less than the total keyphrase extraction, then continue to extract keyphrase 
           limit = 0
@@ -115,5 +122,4 @@ class textrank:
           if limit == 0: # if the list is empty, then stop the extraction
               return result(selected_keyphrase)
                   
-        return result(selected_keyphrase)
-        
+        return result(selected_keyphrase) 
