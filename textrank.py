@@ -4,6 +4,7 @@ from collections import OrderedDict
 # import sys # for debugging
 # np.set_printoptions(threshold=sys.maxsize) # print all array
 
+
 class textrank:
     def vocabulary_numbering(self, tagger):
         vocabulary = OrderedDict()
@@ -58,68 +59,120 @@ class textrank:
 
     def extract_phrase(self, token, word_weight):
         phrase = {
-          "unigram": [],
-          "bigram": [],
-          "trigam": []
+            "unigram": [],
+            "bigram": [],
+            "trigam": []
         }
-        
+
         for word in range(len(token)):
             if token[word] in word_weight:
-                phrase["unigram"].append((token[word], word_weight[token[word]])) # add the word and its pagerank value to the unigram list
+                # add the word and its pagerank value to the unigram list
+                phrase["unigram"].append((token[word], word_weight[token[word]]))
                 try:
                     if token[word+1] in word_weight:
                         phrase['bigram'].append((token[word]+" "+token[word+1],
-                                      word_weight[token[word]]+word_weight[token[word+1]])) # add the word and its pagerank value to the bigram list
+                                                 word_weight[token[word]]+word_weight[token[word+1]]))  # add the word and its pagerank value to the bigram list
                         try:
                             if token[word+2] in word_weight:
                                 phrase['trigam'].append((token[word]+" "+token[word+1]+" "+token[word+2],
-                                              word_weight[token[word]]+word_weight[token[word+1]]+word_weight[token[word+2]])) # add the word and its pagerank value to the trigam list
+                                                         word_weight[token[word]]+word_weight[token[word+1]]+word_weight[token[word+2]]))  # add the word and its pagerank value to the trigam list
                         except:
                             pass
                 except:
                     pass
-                  
+
         for key in phrase:
-          phrase[key] = list(set(phrase[key])) # remove duplicate word
-        
+            phrase[key] = list(set(phrase[key]))  # remove duplicate word
+
         return phrase
-    
+
     def ranking(self, phrase):
         ranking = {
-          "unigram": [],
-          "bigram": [],
-          "trigam": []
+            "unigram": [],
+            "bigram": [],
+            "trigam": []
         }
         for key in phrase:
-            ranking[key] = sorted(phrase[key], key=lambda x: x[1], reverse=True) # sort the word according to the pagerank value
+            # sort the word according to the pagerank value
+            ranking[key] = sorted(phrase[key], key=lambda x: x[1], reverse=True)
 
         return ranking
-      
+
+    def ranking_limit(self, phrase, ranking, lim):
+        rank_after_limit = {
+            "unigram": [],
+            "bigram": [],
+            "trigam": []
+        }
+        for key in ranking:
+            limit = lim
+            for phrase in ranking[key]:
+                if limit > 0:
+                    rank_after_limit[key].append(phrase)
+                    limit -= 1
+
+        return rank_after_limit 
+
     def selected_keyphrase(self, ranking, total_keyphrase_extraction):
         selected_keyphrase = []
-        
+
         def result(selected_keyphrase):
-            selected = sorted(selected_keyphrase, key=lambda x: x[1], reverse=True) # sort the word according to the pagerank value
-            selected = [keyphrase[0] for keyphrase in selected] # get the word from the selected_keyphrase list
+            # sort the word according to the pagerank value
+            selected = sorted(selected_keyphrase, key=lambda x: x[1], reverse=True)
+            selected = [keyphrase[0] for keyphrase in selected]  # get the word from the selected_keyphrase list
             return selected
-          
-        if total_keyphrase_extraction == "all": # if the total_keyphrase_extraction is all, then return all the keyphrase
+
+        if total_keyphrase_extraction == "all":  # if the total_keyphrase_extraction is all, then return all the keyphrase
             for key in ranking:
-              for keyphrase in ranking[key]:
-                selected_keyphrase.append(keyphrase)
+                for keyphrase in ranking[key]:
+                    selected_keyphrase.append(keyphrase)
             return result(selected_keyphrase)
-        
+
         total_key = int(total_keyphrase_extraction)
-        
-        while len(selected_keyphrase) < total_key: # if the number of keyphrase is less than the total keyphrase extraction, then continue to extract keyphrase 
-          limit = 0
-          for key in ranking:
-              limit += len(ranking[key])
-              if len(ranking[key]) > 0: # if the list is not empty, then extract the keyphrase
-                  selected_keyphrase.append(ranking[key].pop(0)) # select the top 10 words from the unigram, bigram, and trigam lists
-                  if len(selected_keyphrase) == total_key:
-                      break
-          if limit == 0: # if the list is empty, then stop the extraction
-              return result(selected_keyphrase)
-                  
-        return result(selected_keyphrase) 
+
+        # if the number of keyphrase is less than the total keyphrase extraction, then continue to extract keyphrase
+        while len(selected_keyphrase) < total_key:
+            limit = 0
+            for key in ranking:
+                limit += len(ranking[key])
+                if len(ranking[key]) > 0:  # if the list is not empty, then extract the keyphrase
+                    # select the top 10 words from the unigram, bigram, and trigam lists
+                    selected_keyphrase.append(ranking[key].pop(0))
+                    if len(selected_keyphrase) == total_key:
+                        break
+            if limit == 0:  # if the list is empty, then stop the extraction
+                return result(selected_keyphrase)
+
+        return result(selected_keyphrase)
+
+    def selected_keyphrase_with_score(self, ranking, total_keyphrase_extraction):
+        selected_keyphrase = []
+
+        def result(selected_keyphrase):
+            # sort the word according to the pagerank value
+            selected = sorted(selected_keyphrase, key=lambda x: x[1], reverse=True)
+            selected = [keyphrase for keyphrase in selected]  # get the word from the selected_keyphrase list
+            return selected
+
+        if total_keyphrase_extraction == "all":  # if the total_keyphrase_extraction is all, then return all the keyphrase
+            for key in ranking:
+                for keyphrase in ranking[key]:
+                    selected_keyphrase.append(keyphrase)
+            return result(selected_keyphrase)
+
+        total_key = int(total_keyphrase_extraction)
+
+        # if the number of keyphrase is less than the total keyphrase extraction, then continue to extract keyphrase
+        while len(selected_keyphrase) < total_key:
+            limit = 0
+            for key in ranking:
+                limit += len(ranking[key])
+                if len(ranking[key]) > 0:  # if the list is not empty, then extract the keyphrase
+                    # select the top 10 words from the unigram, bigram, and trigam lists
+                    selected_keyphrase.append(ranking[key].pop(0))
+                    if len(selected_keyphrase) == total_key:
+                        break
+            if limit == 0:  # if the list is empty, then stop the extraction
+                return result(selected_keyphrase)
+
+        return result(selected_keyphrase)
