@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static',filename='styles/styles.css') }}">
+  <title>Keyphrase Extraction - Evaluasi TextRank</title>
+  <style>
+    /* Additional inline styles for evaluation page */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .document-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .document-card p {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+    
+    .label {
+      font-weight: bold;
+      color: #555;
+    }
+    
+    .match {
+      background-color: #4CAF50;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    
+    .keyword {
+      background-color: #e0e0e0;
+      color: #333;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    
+    .tabel {
+      margin-top: 40px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    thead td {
+      background-color: #2196F3;
+      color: white;
+      font-weight: bold;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    
+    td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    .title {
+      text-align: left;
+      max-width: 300px;
+    }
+    
+    .total-row {
+      background-color: #333 !important;
+      color: white;
+      font-weight: bold;
+    }
+    
+    .total-row td {
+      border-bottom: none;
+    }
+    
+    .summary {
+      margin-top: 30px;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 8px;
+      color: white;
+      text-align: center;
+    }
+    
+    .summary h2 {
+      margin-bottom: 15px;
+    }
+    
+    .metrics {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+    
+    .metric {
+      padding: 15px;
+    }
+    
+    .metric-value {
+      font-size: 2em;
+      font-weight: bold;
+    }
+    
+    .metric-label {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>📊 Evaluasi Keyphrase Extraction dengan TextRank</h1>
+  
+  <div class="summary">
+    <h2>Hasil Evaluasi</h2>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-value">{{totale["prec"]}}%</div>
+        <div class="metric-label">Precision</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">{{totale["recall"]}}%</div>
+        <div class="metric-label">Recall</div>
+      </div>
+      <div class="metric">
+        <div class="metric-value">{{totale["fscore"]}}%</div>
+        <div class="metric-label">F1-Score</div>
+      </div>
+    </div>
+  </div>
+
+  {%for i in range(0, len)%}
+  <div class="document-card">
+    <p><span class="label">{{i+1}}. Judul:</span> {{data[i].title}}</p>
+    <p><span class="label">Keyword Jurnal:</span> 
+      {%for k in data[i].keyword_jurnal%}
+      <span class="keyword">{{k}}</span>
+      {%endfor%}
+    </p>
+    <p><span class="label">Keyword Extracted:</span>
+      {%for j in data[i].keyword_program%}
+      {%if j in data[i].keyword_jurnal%}
+      <span class="match">{{j}}</span>
+      {%else%}
+      <span class="keyword">{{j}}</span>
+      {%endif%}
+      {%endfor%}
+    </p>
+    <p><span class="label">Match:</span> {{data[i].total}} / {{data[i].keyword_jurnal|length}}</p>
+  </div>
+  {%endfor%}
+
+  <div class="tabel">
+    <h2>📈 Tabel Evaluasi Detail</h2>
+    <table>
+      <thead>
+        <tr>
+          <td>No</td>
+          <td>Judul</td>
+          <td>TP</td>
+          <td>FP</td>
+          <td>FN</td>
+          <td>Precision</td>
+          <td>Recall</td>
+          <td>F1-Score</td>
+        </tr>
+      </thead>
+      <tbody>
+        {%for i in range(0, len)%}
+        <tr>
+          <td>{{i+1}}</td>
+          <td class="title">{{data[i].title[:50]}}...</td>
+          <td>{{eval["TP"][i]}}</td>
+          <td>{{eval["FP"][i]}}</td>
+          <td>{{eval["FN"][i]}}</td>
+          <td>{{prec[i]}}</td>
+          <td>{{recall[i]}}</td>
+          <td>{{fscore[i]}}</td>
+        </tr>
+        {%endfor%}
+        <tr class="total-row">
+          <td colspan="5">RATA-RATA</td>
+          <td>{{totale["prec"]}}%</td>
+          <td>{{totale["recall"]}}%</td>
+          <td>{{totale["fscore"]}}%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <footer style="text-align: center; margin-top: 40px; color: #666;">
+    <p>TextRank Keyphrase Extraction for Indonesian Text</p>
+  </footer>
+</body>
+
+</html>
